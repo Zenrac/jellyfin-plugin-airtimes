@@ -45,9 +45,18 @@ public class AirTimesEpisodeProvider(
     object episodeResolvable = info.ProviderIds.GetPropertyAsInt32("Tvdb") is 0
       ? info.Name
       : info.ProviderIds.GetPropertyAsInt32("Tvdb");
-    var episodeAirDate = await tvdb
-      .GetEpisodeAirDate(seriesId, episodeResolvable, cancellationToken)
-      .ConfigureAwait(false);
+    DateTime? episodeAirDate;
+    try
+    {
+      episodeAirDate = await tvdb
+        .GetEpisodeAirDate(seriesId, episodeResolvable, cancellationToken)
+        .ConfigureAwait(false);
+    }
+    catch (HttpRequestException)
+    {
+      return metadata;
+    }
+
     if (episodeAirDate is null)
     {
       logger.LogWarning("Could not retrieve episode air date for \"{Name}\"", episodeResolvable);

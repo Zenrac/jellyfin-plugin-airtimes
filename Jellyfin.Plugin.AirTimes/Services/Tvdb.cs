@@ -136,6 +136,7 @@ public class Tvdb(IHttpClientFactory httpClientFactory, ILoggerFactory loggerFac
     try
     {
       using var httpClient = httpClientFactory.CreateClient();
+      httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("Jellyfin.Plugin.AirTimes");
 
       var response = await httpClient
         .GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
